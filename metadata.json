@@ -1,0 +1,6 @@
+{
+  "name": "RoscoCue — Word Wheel Game & WhatsApp Challenge Rosco",
+  "description": "Play the interactive 5-option word wheel vocabulary quiz in 10 languages, challenge friends via WhatsApp links with zero backend, and compare scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
