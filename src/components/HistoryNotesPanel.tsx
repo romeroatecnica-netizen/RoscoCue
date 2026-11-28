@@ -176,7 +176,7 @@ export const HistoryNotesPanel: React.FC<HistoryNotesPanelProps> = ({
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
-                        <th className="py-2.5 pe-4">{ui.topicLabel}</th>
+                        <th className="py-2.5 pe-4">{ui.modeLabel}</th>
                         <th className="py-2.5 pe-4">{ui.statCorrect}</th>
                         <th className="py-2.5 pe-4">{ui.statWrong}</th>
                         <th className="py-2.5 pe-4">{ui.statTime}</th>
@@ -187,8 +187,8 @@ export const HistoryNotesPanel: React.FC<HistoryNotesPanelProps> = ({
                     <tbody className="divide-y divide-slate-100">
                       {history.slice(0, 15).map((item) => (
                         <tr key={item.id} className="text-slate-700">
-                          <td className="py-3 pe-4 text-xs font-medium">
-                            {ui.topics[item.topic]} · {item.lang.toUpperCase()}
+                          <td className="tabular-nums py-3 pe-4 text-xs font-medium">
+                            {item.lang.toUpperCase()} · #{item.seed}
                           </td>
                           <td className="tabular-nums py-3 pe-4 font-semibold text-[#059669]">
                             {item.correct}/{item.total}

@@ -1,11 +1,10 @@
 import React from 'react';
 import type { UiTranslation } from '../data/i18n';
-import type { ChallengePayload, RoscoLetterNode, TopicId } from '../types/rosco';
+import type { ChallengePayload, RoscoLetterNode } from '../types/rosco';
 
 interface PrintSummarySheetProps {
   ui: UiTranslation;
   nodes: RoscoLetterNode[];
-  topic: TopicId;
   correctCount: number;
   wrongCount: number;
   timeUsed: number;
@@ -16,7 +15,6 @@ interface PrintSummarySheetProps {
 export const PrintSummarySheet: React.FC<PrintSummarySheetProps> = ({
   ui,
   nodes,
-  topic,
   correctCount,
   wrongCount,
   timeUsed,
@@ -28,8 +26,8 @@ export const PrintSummarySheet: React.FC<PrintSummarySheetProps> = ({
       <div className="border-b border-slate-300 pb-3">
         <h1 className="font-display text-2xl font-bold">{ui.printSheetTitle}</h1>
         <p className="mt-1 text-xs text-slate-600">
-          {ui.topics[topic]} · {ui.statCorrect}: {correctCount}/{nodes.length} · {ui.statWrong}:{' '}
-          {wrongCount} · {ui.statTime}: {timeUsed}
+          {ui.modeStarts} / {ui.modeContains} · {ui.statCorrect}: {correctCount}/{nodes.length} ·{' '}
+          {ui.statWrong}: {wrongCount} · {ui.statTime}: {timeUsed}
           {ui.secondsShort} · {ui.statStreak}: {bestStreak}
           {challenge ? ` · ${ui.compareChallenger}: ${challenge.name} (${challenge.score})` : ''}
         </p>

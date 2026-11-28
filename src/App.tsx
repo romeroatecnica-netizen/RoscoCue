@@ -26,13 +26,11 @@ import { UI_I18N } from './data/i18n';
 import { buildRoscoWheel } from './data/roscoBanks';
 import type {
   ChallengePayload,
-  ClueMode,
   GamePhase,
   HistoryRecord,
   LangCode,
   RoscoLetterNode,
   SavedStats,
-  TopicId,
   VocabNote,
 } from './types/rosco';
 import {
@@ -85,8 +83,6 @@ export default function App() {
   }, []);
 
   const [lang, setLang] = useState<LangCode>(() => detectInitialLang(initialChallenge?.lang));
-  const [topic, setTopic] = useState<TopicId>(() => initialChallenge?.topic ?? 'general');
-  const [clueMode, setClueMode] = useState<ClueMode>(() => initialChallenge?.mode ?? 'starts');
   const [duration, setDuration] = useState<number>(() => initialChallenge?.dur ?? 150);
   const [seed, setSeed] = useState<number>(() => initialChallenge?.seed ?? generateSeed());
   const [challenge, setChallenge] = useState<ChallengePayload | null>(() => initialChallenge);
@@ -100,8 +96,6 @@ export default function App() {
   const [nodes, setNodes] = useState<RoscoLetterNode[]>(() =>
     buildRoscoWheel(
       detectInitialLang(initialChallenge?.lang),
-      initialChallenge?.topic ?? 'general',
-      initialChallenge?.mode ?? 'starts',
       initialChallenge?.seed ?? seed
     )
   );
@@ -148,7 +142,7 @@ export default function App() {
     const freshSeed = generateSeed();
     setChallenge(null);
     setSeed(freshSeed);
-    setNodes(buildRoscoWheel(nextLang, topic, clueMode, freshSeed));
+    setNodes(buildRoscoWheel(nextLang, freshSeed));
     setPhase('READY');
     setActiveIndex(0);
     setTimeLeft(duration);
@@ -162,13 +156,11 @@ export default function App() {
   const resetWheelWithConfig = useCallback(
     (
       nextLang: LangCode,
-      nextTopic: TopicId,
-      nextMode: ClueMode,
       nextDur: number,
       nextSeed: number,
       keepChallenge: ChallengePayload | null
     ) => {
-      setNodes(buildRoscoWheel(nextLang, nextTopic, nextMode, nextSeed));
+      setNodes(buildRoscoWheel(nextLang, nextSeed));
       setPhase('READY');
       setActiveIndex(0);
       setTimeLeft(nextDur);
@@ -190,21 +182,7 @@ export default function App() {
       url.searchParams.delete('c');
       window.history.replaceState({}, '', url.toString());
     }
-    resetWheelWithConfig(lang, topic, clueMode, duration, freshSeed, null);
-  };
-
-  const handleTopicChange = (nextTopic: TopicId) => {
-    setTopic(nextTopic);
-    const freshSeed = generateSeed();
-    setSeed(freshSeed);
-    resetWheelWithConfig(lang, nextTopic, clueMode, duration, freshSeed, null);
-  };
-
-  const handleModeChange = (nextMode: ClueMode) => {
-    setClueMode(nextMode);
-    const freshSeed = generateSeed();
-    setSeed(freshSeed);
-    resetWheelWithConfig(lang, topic, nextMode, duration, freshSeed, null);
+    resetWheelWithConfig(lang, duration, freshSeed, null);
   };
 
   const handleDurationChange = (nextDur: number) => {
@@ -250,8 +228,8 @@ export default function App() {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         playedAt: new Date().toISOString(),
         lang,
-        topic,
-        mode: clueMode,
+        topic: 'general',
+        mode: 'starts',
         seed,
         correct: finalCorrect,
         wrong: finalWrong,
@@ -267,7 +245,7 @@ export default function App() {
       setHistory(nextHistory);
       saveHistory(nextHistory);
     },
-    [challenge, clueMode, duration, history, lang, seed, soundEnabled, stats, topic]
+    [challenge, duration, history, lang, seed, soundEnabled, stats]
   );
 
   // Countdown timer loop
@@ -433,8 +411,8 @@ export default function App() {
     const payload: ChallengePayload = {
       v: 1,
       lang,
-      topic,
-      mode: clueMode,
+      topic: 'general',
+      mode: 'starts',
       seed: targetSeed,
       dur: duration,
       name: cleanName,
@@ -679,8 +657,7 @@ export default function App() {
                   {ui.challengeTargetLine
                     .replace('{score}', String(challenge.score))
                     .replace('{time}', String(challenge.time))}{' '}
-                  · {ui.topics[challenge.topic]} ·{' '}
-                  {challenge.mode === 'starts' ? ui.modeStarts : ui.modeContains}
+                  · {ui.modeStarts} / {ui.modeContains}
                 </div>
               </div>
               <button
@@ -693,56 +670,8 @@ export default function App() {
             </div>
           )}
 
-          {/* Setup Controls Bar (Topic, Clue Mode, Timer, Player Name) */}
-          <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
-            {/* Topic */}
-            <div>
-              <label htmlFor="topic-select" className="block text-xs font-semibold text-slate-500">
-                {ui.topicLabel}
-              </label>
-              <select
-                id="topic-select"
-                value={topic}
-                onChange={(e) => handleTopicChange(e.target.value as TopicId)}
-                disabled={phase === 'PLAYING'}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-stone-200 bg-[#FAF8F5] px-3 text-xs font-semibold text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none disabled:opacity-60"
-              >
-                <option value="general">{ui.topics.general}</option>
-                <option value="science">{ui.topics.science}</option>
-                <option value="geography">{ui.topics.geography}</option>
-              </select>
-            </div>
-
-            {/* Clue Mode */}
-            <div>
-              <span className="block text-xs font-semibold text-slate-500">{ui.modeLabel}</span>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#F5F5F4] p-1">
-                <button
-                  type="button"
-                  disabled={phase === 'PLAYING'}
-                  onClick={() => handleModeChange('starts')}
-                  className={`min-h-[32px] whitespace-nowrap rounded-md px-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
-                    clueMode === 'starts'
-                      ? 'bg-[#2563EB] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {ui.modeStarts}
-                </button>
-                <button
-                  type="button"
-                  disabled={phase === 'PLAYING'}
-                  onClick={() => handleModeChange('contains')}
-                  className={`min-h-[32px] whitespace-nowrap rounded-md px-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
-                    clueMode === 'contains'
-                      ? 'bg-[#2563EB] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {ui.modeContains}
-                </button>
-              </div>
-            </div>
+          {/* Setup Controls Bar (Timer & Player Name; Topic and Clue Mode are randomized per wheel) */}
+          <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:grid-cols-2">
 
             {/* Timer Duration */}
             <div>
@@ -846,7 +775,7 @@ export default function App() {
               {phase === 'READY' && (
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 sm:p-8">
                   <div className="text-xs font-semibold text-slate-500">
-                    {ui.topics[topic]} · {clueMode === 'starts' ? ui.modeStarts : ui.modeContains} ·{' '}
+                    {ui.modeStarts} / {ui.modeContains} ·{' '}
                     <span className="tabular-nums">
                       {nodes.length} · {duration}
                       {ui.secondsShort}
@@ -1252,7 +1181,6 @@ export default function App() {
         <PrintSummarySheet
           ui={ui}
           nodes={nodes}
-          topic={topic}
           correctCount={correctCount}
           wrongCount={wrongCount}
           timeUsed={timeUsed}

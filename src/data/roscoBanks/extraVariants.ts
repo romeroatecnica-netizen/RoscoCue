@@ -445,7 +445,7 @@ export const EXTRA_VARIANTS: Partial<Record<LangCode, Record<string, ExtraLetter
         {
           answer: 'Estanque',
           clue: 'Depósito artificial de agua donde suelen nadar peces o plantas acuáticas.',
-          distractors: ['Acequia', 'Acueducto', 'Dique', 'Arqueta'],
+          distractors: ['Acequia', 'Tanque', 'Dique', 'Arqueta'],
         },
       ],
     },
